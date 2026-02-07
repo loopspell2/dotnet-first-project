@@ -1,0 +1,44 @@
+# .gitignore for JWT Authentication Web API Project
+
+## Build results
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+
+## Visual Studio / VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+
+## Rider
+.idea/
+
+## Sensitive Files - CRITICAL
+appsettings.Development.json
+appsettings.Production.json
+appsettings.Local.json
+*.env
+.env
+
+## NuGet Packages
+packages/
+*.nupkg
+
+## Database Files
+*.db
+*.sqlite
+*.mdf
+*.ldf
+
+## Logs
+*.log
+logs/
+
+## OS Files
+.DS_Store
+Thumbs.db
+
+## Test Coverage
+coverage/
