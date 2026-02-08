@@ -1,4 +1,6 @@
 // Middleware/JwtMiddleware.cs
+using MongoDB.Driver;
+
 public class JwtMiddleware
 {
     private readonly RequestDelegate _next;
@@ -18,12 +20,11 @@ public class JwtMiddleware
         if (token != null)
         {
             var userId = jwtService.ValidateToken(token);
-            
+
             if (userId != null)
             {
                 // Attach user to context for use in controllers
-                context.Items["User"] = await dbContext.Users
-                    .FirstOrDefaultAsync(u => u.Id == userId.Value);
+                context.Items["User"] = await dbContext.Users.Find(u => u.Id == userId.Value).FirstOrDefaultAsync();
             }
         }
 

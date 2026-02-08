@@ -1,6 +1,7 @@
 // Controllers/AuthController.cs
 using Microsoft.AspNetCore.Mvc;
 using BCrypt.Net;
+using MongoDB.Driver;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -20,9 +21,8 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Signup([FromBody] SignupRequest request)
     {
         // Check if user exists
-        var existingUser = await _context.Users
-            .FirstOrDefaultAsync(u => u.Email == request.Email);
-        
+        var existingUser = await _context.Users.Find(u => u.Email == request.Email).FirstOrDefaultAsync();
+
         if (existingUser != null)
         {
             return BadRequest(new { message = "User already exists" });
@@ -40,8 +40,7 @@ public class AuthController : ControllerBase
             Role = request.Role ?? "User"
         };
 
-        _context.Users.Add(user);
-        await _context.SaveChangesAsync();
+        await _context.Users.InsertOneAsync(user);
 
         // Generate JWT
         var token = _jwtService.GenerateToken(user);
@@ -66,8 +65,7 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Signin([FromBody] SigninRequest request)
     {
         // Find user
-        var user = await _context.Users
-            .FirstOrDefaultAsync(u => u.Email == request.Email);
+        var user = await _context.Users.Find(u => u.Email == request.Email).FirstOrDefaultAsync();
 
         if (user == null)
         {
@@ -76,7 +74,7 @@ public class AuthController : ControllerBase
 
         // Verify password
         bool isValidPassword = BCrypt.Net.BCrypt.Verify(
-            request.Password, 
+            request.Password,
             user.Password
         );
 
